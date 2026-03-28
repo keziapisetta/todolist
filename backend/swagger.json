@@ -1,0 +1,323 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "To-Do List API",
+    "version": "1.0.0",
+    "description": "API simples de To-Do List para iniciantes. Crie, leia, atualize e delete tarefas.",
+    "contact": {
+      "name": "API Support"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "Servidor de desenvolvimento"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Tasks",
+      "description": "Operações relacionadas a tarefas"
+    }
+  ],
+  "paths": {
+    "/tasks": {
+      "get": {
+        "tags": ["Tasks"],
+        "summary": "Listar todas as tarefas",
+        "description": "Retorna um array com todas as tarefas armazenadas",
+        "operationId": "getTasks",
+        "responses": {
+          "200": {
+            "description": "Lista de tarefas retornada com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Task"
+                  }
+                },
+                "examples": {
+                  "vazio": {
+                    "summary": "Sem tarefas",
+                    "value": []
+                  },
+                  "comTarefas": {
+                    "summary": "Com tarefas",
+                    "value": [
+                      {
+                        "id": 1,
+                        "title": "Aprender JavaScript",
+                        "completed": false
+                      },
+                      {
+                        "id": 2,
+                        "title": "Construir app To-Do",
+                        "completed": true
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Tasks"],
+        "summary": "Criar nova tarefa",
+        "description": "Cria uma nova tarefa com título único e ID automático",
+        "operationId": "createTask",
+        "requestBody": {
+          "description": "Dados da nova tarefa",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["title"],
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "example": "Aprender Node.js"
+                  }
+                }
+              },
+              "examples": {
+                "valido": {
+                  "summary": "Tarefa válida",
+                  "value": {
+                    "title": "Aprender Express"
+                  }
+                },
+                "vazio": {
+                  "summary": "Tarefa vazia (erro)",
+                  "value": {
+                    "title": ""
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Tarefa criada com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Task"
+                },
+                "example": {
+                  "id": 3,
+                  "title": "Aprender Express",
+                  "completed": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos (título vazio ou ausente)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Title is required"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tasks/{id}": {
+      "put": {
+        "tags": ["Tasks"],
+        "summary": "Atualizar tarefa",
+        "description": "Atualiza o título e/ou status de conclusão de uma tarefa",
+        "operationId": "updateTask",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "ID da tarefa a atualizar",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Campos a atualizar (pelo menos um é obrigatório)",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "example": "Título atualizado"
+                  },
+                  "completed": {
+                    "type": "boolean",
+                    "example": true
+                  }
+                }
+              },
+              "examples": {
+                "atualizarStatus": {
+                  "summary": "Marcar como concluída",
+                  "value": {
+                    "completed": true
+                  }
+                },
+                "atualizarTitulo": {
+                  "summary": "Atualizar título",
+                  "value": {
+                    "title": "Novo título"
+                  }
+                },
+                "atualizarAmbos": {
+                  "summary": "Atualizar ambos",
+                  "value": {
+                    "title": "Novo título",
+                    "completed": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tarefa atualizada com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Task"
+                },
+                "example": {
+                  "id": 1,
+                  "title": "Aprender JavaScript",
+                  "completed": true
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Tarefa não encontrada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Task not found"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Tasks"],
+        "summary": "Deletar tarefa",
+        "description": "Remove uma tarefa permanentemente",
+        "operationId": "deleteTask",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "ID da tarefa a deletar",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tarefa deletada com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "Task deleted successfully"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Tarefa não encontrada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Task not found"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Task": {
+        "type": "object",
+        "required": ["id", "title", "completed"],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Identificador único da tarefa (auto-incremento)",
+            "example": 1
+          },
+          "title": {
+            "type": "string",
+            "description": "Título ou descrição da tarefa",
+            "minLength": 1,
+            "example": "Aprender JavaScript"
+          },
+          "completed": {
+            "type": "boolean",
+            "description": "Status de conclusão da tarefa",
+            "example": false
+          }
+        }
+      }
+    }
+  }
+}
